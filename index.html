@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLK Elite Aurum - Boutique Officielle</title>
+    <style>
+        /* --- Styles de Base (Reset & Fonts) --- */
+        :root {
+            --gold-primary: #D4AF37;
+            --gold-hover: #BF9B30;
+            --black-bg: #000000;
+            --black-card: #111111;
+            --white-text: #FFFFFF;
+            --grey-text: #AAAAAA;
+            --grey-border: #333333;
+            --body-bg: #0A0A0A;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; 
+            background-color: var(--body-bg); 
+            color: var(--white-text); 
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* --- Header Discret (Style Pro) --- */
+        header {
+            background-color: var(--black-bg);
+            padding: 15px 40px;
+            border-bottom: 1px solid var(--grey-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 { font-size: 1.2rem; letter-spacing: 2px; color: var(--gold-primary); }
+
+        /* --- Zone Principale (Product Page Layout) --- */
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 60px;
+            padding: 60px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* --- Colonne Gauche : Image --- */
+        .product-image-container {
+            flex: 1.5;
+            max-width: 700px;
+            background-color: var(--black-card);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--grey-border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .product-image-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        /* --- Colonne Droite : Infos & Commande --- */
+        .product-details {
+            flex: 1;
+            max-width: 450px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .product-header h2 { font-size: 2.2rem; font-weight: 700; letter-spacing: -1px; }
+        .product-header p.subtitle { color: var(--grey-text); font-size: 1rem; margin-top: 5px; }
+        
+        .price-tag {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--gold-primary);
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--grey-border);
+        }
+
+        /* --- Sélecteurs (Pointure, Quantité) --- */
+        .selector-group { display: flex; flex-direction: column; gap: 10px; }
+        .selector-group label { font-size: 0.9rem; color: var(--grey-text); font-weight: bold; text-transform: uppercase; }
+        
+        .size-picker {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 10px;
+        }
+        .size-box {
+            background-color: var(--black-card);
+            border: 1px solid var(--grey-border);
+            color: var(--white-text);
+            padding: 15px;
+            text-align: center;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+        .size-box:hover { border-color: var(--gold-primary); color: var(--gold-primary); }
+        .size-box.selected { background-color: var(--gold-primary); border-color: var(--gold-primary); color: var(--black-bg); }
+
+        .qty-input {
+            background-color: var(--black-card);
+            border: 1px solid var(--grey-border);
+            color: var(--white-text);
+            padding: 12px;
+            border-radius: 6px;
+            width: 80px;
+            font-size: 1rem;
+        }
+
+        /* --- Description --- */
+        .description-text { font-size: 0.95rem; color: var(--grey-text); line-height: 1.7; }
+
+        /* --- Bouton d'Action Principal --- */
+        .btn-add-cart {
+            background-color: var(--white-text);
+            color: var(--black-bg);
+            border: none;
+            padding: 18px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn-add-cart:hover { background-color: #e0e0e0; }
+
+        /* --- Mini Panier Side Panel (Caché par défaut) --- */
+        #cart-panel {
+            position: fixed;
+            top: 0;
+            right: -400px; /* Caché à droite */
+            width: 380px;
+            height: 100vh;
+            background-color: var(--black-card);
+            border-left: 1px solid var(--grey-border);
+            padding: 30px;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            transition: right 0.3s ease-out;
+            z-index: 1000;
+        }
+        #cart-panel.open { right: 0; }
+        
+        .cart-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 15px; border-bottom: 1px solid var(--grey-border); }
+        .cart-header h3 { font-size: 1.3rem; }
+        .close-cart { background: none; border: none; color: var(--grey-text); font-size: 1.5rem; cursor: pointer; }
+
+        #cart-statut { color: var(--grey-text); text-align: center; margin-top: 20px; font-style: italic;}
+        
+        .cart-item { display: flex; gap: 15px; align-items: center; border-bottom: 1px solid var(--grey-border); padding-bottom: 15px;}
+        .cart-item-img { width: 60px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid var(--grey-border);}
+        
+        .cart-summary { margin-top: auto; padding-top: 20px; border-top: 2px solid var(--grey-border); }
+        .cart-summary-row { display: flex; justify-content: space-between; font-size: 1rem; margin-bottom: 10px;}
+        .total-price { font-size: 1.3rem; font-weight: bold; color: var(--gold-primary); }
+
+        .btn-checkout {
+            background-color: var(--gold-primary);
+            color: var(--black-bg);
+            border: none;
+            padding: 15px;
+            width: 100%;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .btn-checkout:hover { background-color: var(--gold-hover); }
+
+        #confirmation-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            display: none; justify-content: center; align-items: center;
+            z-index: 2000; flex-direction: column; gap: 20px;
+        }
+        #confirmation-screen h2 { color: var(--gold-primary); font-size: 2.5rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>BLK STORE</h1>
+        <div style="cursor:pointer;" onclick="toggleCart()">Mon Panier🛒 (<span id="cart-count">0</span>)</div>
+    </header>
+
+    <main>
+        <div class="product-image-container">
+            <img src="image_13.png" alt="BLK Elite Aurum Sneaker - Gold Edition">
+        </div>
+
+        <div class="product-details">
+            <div class="product-header">
+                <h2>BLK ELITE AURUM</h2>
+                <p class="subtitle">Chaussure de Performance - Édition Limitée Or</p>
+            </div>
+            
+            <div class="price-tag">149,00 €</div>
+
+            <div class="description-text">
+                Dominez le terrain avec la BLK Elite Aurum. Sa structure ultra-légère offre une agilité sans précédent, tandis que sa finition en or véritable 24k assure un style inégalé. Performance maximale, élégance absolue.
+            </div>
+
+            <div class="selector-group">
+                <label>Sélectionner la pointure (EU)</label>
+                <div class="size-picker">
+                    <div class="size-box" onclick="selectSize(this)">40</div>
+                    <div class="size-box" onclick="selectSize(this)">41</div>
+                    <div class="size-box" onclick="selectSize(this)">42</div>
+                    <div class="size-box" onclick="selectSize(this)">43</div>
+                    <div class="size-box" onclick="selectSize(this)">44</div>
+                    <div class="size-box" onclick="selectSize(this)">45</div>
+                </div>
+            </div>
+
+            <div class="selector-group">
+                <label for="quantity">Quantité</label>
+                <input type="number" id="quantity" class="qty-input" value="1" min="1" max="5">
+            </div>
+
+            <button class="btn-add-cart" onclick="ajouterAuPanier()">Ajouter au panier</button>
+        </div>
+    </main>
+
+    <div id="cart-panel">
+        <div class="cart-header">
+            <h3>Récapitulatif</h3>
+            <button class="close-cart" onclick="toggleCart()">×</button>
+        </div>
+        
+        <div id="cart-content">
+            <p id="cart-statut">Le panier est vide</p>
+        </div>
+
+        <div id="cart-summary-zone" class="cart-summary" style="display:none;">
+            <div class="cart-summary-row">
+                <span>Sous-total</span>
+                <span><span id="subtotal-prix">0</span> €</span>
+            </div>
+            <div class="cart-summary-row">
+                <span>Livraison</span>
+                <span style="color:#27ae60;">Gratuite</span>
+            </div>
+            <div class="cart-summary-row total-price">
+                <span>Total</span>
+                <span><span id="total-prix">0</span> €</span>
+            </div>
+            <button class="btn-checkout" onclick="validerCommande()">Passer la commande</button>
+        </div>
+    </div>
+
+    <div id="confirmation-screen">
+        <h2>COMMANDE VALIDÉE !</h2>
+        <p>Merci pour votre achat. Vos BLK Elite Aurum arrivent bientôt.</p>
+        <button class="btn-add-cart" style="width:auto; padding: 10px 30px;" onclick="location.reload()">Retour à la boutique</button>
+    </div>
+
+    <script>
+        let panierPointure = null;
+        const prixUnitaire = 149;
+
+        function selectSize(element) {
+            // Désélectionner les autres
+            document.querySelectorAll('.size-box').forEach(box => box.classList.remove('selected'));
+            // Sélectionner l'actuel
+            element.classList.add('selected');
+            panierPointure = element.innerText;
+        }
+
+        function toggleCart() {
+            document.getElementById('cart-panel').classList.toggle('open');
+        }
+
+        function ajouterAuPanier() {
+            if (!panierPointure) {
+                alert("Veuillez sélectionner une pointure.");
+                return;
+            }
+
+            const qty = parseInt(document.getElementById('quantity').value);
+            const cartContent = document.getElementById('cart-content');
+            const cartSummary = document.getElementById('cart-summary-zone');
+            
+            // Construire l'élément du panier
+            cartContent.innerHTML = `
+                <div class="cart-item">
+                    <img src="image_13.png" class="cart-item-img" alt="BLK Elite">
+                    <div>
+                        <strong>BLK Elite Aurum</strong><br>
+                        <span style="color:#AAA;">Pointure: ${panierPointure}</span><br>
+                        <span>Qté: ${qty}</span>
+                    </div>
+                    <div style="margin-left:auto; font-weight:bold; color:var(--gold-primary);">${qty * prixUnitaire} €</div>
+                </div>`;
+            
+            // Mettre à jour les totaux
+            document.getElementById('cart-count').innerText = qty;
+            document.getElementById('subtotal-prix').innerText = (qty * prixUnitaire).toFixed(2);
+            document.getElementById('total-prix').innerText = (qty * prixUnitaire).toFixed(2);
+            
+            // Afficher le résumé et ouvrir le panier
+            cartSummary.style.display = "block";
+            toggleCart(); // Ouvre le panneau
+        }
+
+        function validerCommande() {
+            document.getElementById('cart-panel').classList.remove('open');
+            document.getElementById('confirmation-screen').style.display = "flex";
+        }
+    </script>
+</body>
+</html>
